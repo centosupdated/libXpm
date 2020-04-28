@@ -1,7 +1,7 @@
 Summary: X.Org X11 libXpm runtime library
 Name: libXpm
 Version: 3.5.12
-Release: 7%{?dist}
+Release: 8%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.x.org
@@ -12,6 +12,8 @@ BuildRequires: xorg-x11-util-macros
 BuildRequires: autoconf automake libtool
 BuildRequires: gettext
 BuildRequires: pkgconfig(xext) pkgconfig(xt) pkgconfig(xau)
+
+Patch0: 0001-After-fdopen-use-fclose-instead-of-close-in-error-pa.patch
 
 %description
 X.Org X11 libXpm runtime library
@@ -26,6 +28,7 @@ X.Org X11 libXpm development package
 
 %prep
 %setup -q
+%patch0 -p1 -b .covscan
 
 %build
 autoreconf -v --install --force
@@ -59,6 +62,9 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/*.la
 #%{_mandir}/man1/*.1x*
 
 %changelog
+* Mon Dec 09 2019 Benjamin Tissoires <benjamin.tissoires@redhat.com> 3.5.12-8%{?dist}
+- add covscan fixes (#1602606)
+
 * Thu Jul 05 2018 Adam Jackson <ajax@redhat.com> - 3.5.12-7
 - Drop useless %%defattr
 
