@@ -1,7 +1,7 @@
 Summary: X.Org X11 libXpm runtime library
 Name: libXpm
 Version: 3.5.12
-Release: 8%{?dist}
+Release: 9%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.x.org
@@ -12,8 +12,19 @@ BuildRequires: xorg-x11-util-macros
 BuildRequires: autoconf automake libtool
 BuildRequires: gettext
 BuildRequires: pkgconfig(xext) pkgconfig(xt) pkgconfig(xau)
+BuildRequires: ncompress gzip
 
 Patch0: 0001-After-fdopen-use-fclose-instead-of-close-in-error-pa.patch
+
+# CVE-2022-46285
+Patch0001: 0001-Fix-CVE-2022-46285-Infinite-loop-on-unclosed-comment.patch
+# CVE-2022-44617
+Patch0002: 0002-Fix-CVE-2022-44617-Runaway-loop-with-width-of-0-and-.patch
+Patch0003: 0003-Prevent-a-double-free-in-the-error-code-path.patch
+# CVE-2022-4883
+Patch0004: 0004-configure-add-disable-open-zfile-instead-of-requirin.patch
+Patch0005: 0005-Fix-CVE-2022-4883-compression-commands-depend-on-PAT.patch
+Patch0006: 0006-Use-gzip-d-instead-of-gunzip.patch
 
 %description
 X.Org X11 libXpm runtime library
@@ -29,6 +40,12 @@ X.Org X11 libXpm development package
 %prep
 %setup -q
 %patch0 -p1 -b .covscan
+%patch0001 -p1
+%patch0002 -p1
+%patch0003 -p1
+%patch0004 -p1
+%patch0005 -p1
+%patch0006 -p1
 
 %build
 autoreconf -v --install --force
@@ -62,7 +79,12 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/*.la
 #%{_mandir}/man1/*.1x*
 
 %changelog
-* Mon Dec 09 2019 Benjamin Tissoires <benjamin.tissoires@redhat.com> 3.5.12-8%{?dist}
+* Mon Jan 16 2023 Peter Hutterer <peter.hutterer@redhat.com> - 3.5.12-9
+- Fix CVE-2022-46285: infinite loop on unclosed comments (#2160229)
+- Fix CVE-2022-44617: runaway loop with width of 0 (#2160231)
+- Fix CVE-2022-4883: compression depends on $PATH (#2160239)
+
+* Mon Dec 09 2019 Benjamin Tissoires <benjamin.tissoires@redhat.com> 3.5.12-8
 - add covscan fixes (#1602606)
 
 * Thu Jul 05 2018 Adam Jackson <ajax@redhat.com> - 3.5.12-7
