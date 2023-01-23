@@ -1,17 +1,23 @@
 Summary: X.Org X11 libXpm runtime library
 Name: libXpm
 Version: 3.5.12
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.x.org
 
 Source0: ftp://ftp.x.org/pub/individual/lib/%{name}-%{version}.tar.bz2
 
+# CVE-2022-4883: compression commands depend on $PATH
+Patch0001: 0001-configure-add-disable-open-zfile-instead-of-requirin.patch
+Patch0002: 0002-Fix-CVE-2022-4883-compression-commands-depend-on-PAT.patch
+Patch0003: 0003-Use-gzip-d-instead-of-gunzip.patch
+
 BuildRequires: xorg-x11-util-macros
 BuildRequires: autoconf automake libtool
 BuildRequires: gettext
 BuildRequires: pkgconfig(xext) pkgconfig(xt) pkgconfig(xau)
+BuildRequires: ncompress gzip
 
 %description
 X.Org X11 libXpm runtime library
@@ -26,6 +32,9 @@ X.Org X11 libXpm development package
 
 %prep
 %setup -q
+%patch0001 -p1
+%patch0002 -p1
+%patch0003 -p1
 
 %build
 autoreconf -v --install --force
@@ -64,6 +73,9 @@ rm -rf $RPM_BUILD_ROOT
 #%{_mandir}/man1/*.1x*
 
 %changelog
+* Thu Jan 19 2023 Peter Hutterer <peter.hutterer@redhat.com> - 3.5.12-2
+- Fix CVE-2022-4883: compression commands depends on $PATH (#2161715)
+
 * Mon Jan 23 2017 Benjamin Tissoires <benjamin.tissoires@redhat.com> 3.5.12-1
 - libXpm 3.5.12
 
